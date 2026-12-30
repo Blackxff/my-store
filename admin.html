@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم المتجر</title>
+<style>
+:root{--bg:#faf8f5;--s:#fff;--ink:#14172b;--mu:#5d6178;--ln:#e6e2da;--br:#243a9c;--bt:#fff;--ac:#f2b632;--rd:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--s:#181c30;--ink:#f3f1ec;--mu:#a3a7bd;--ln:#2a3050;--br:#7f93ff;--bt:#0f1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+.w{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px}p.s{color:var(--mu);margin:0 0 18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ln);background:var(--s);border-radius:10px;padding:8px 16px;font-weight:700}
+button.p{background:var(--br);color:var(--bt);border-color:var(--br)}button.g{background:var(--ac);color:#14172b;border-color:var(--ac)}button.d{color:var(--rd);border-color:var(--rd)}
+input,select{border:1px solid var(--ln);background:var(--s);border-radius:8px;padding:8px 10px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+details{background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:12px 16px}summary{font-weight:700;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.g2 .f{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:700}
+#st{min-height:1.6em;font-weight:700;margin:8px 0}
+.t{overflow-x:auto;background:var(--s);border:1px solid var(--ln);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
+td input{width:90px}
+.th{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-size:1.5rem;background-size:cover;background-position:center}
+dialog{border:0;border-radius:16px;padding:20px;width:min(620px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,25,.55)}
+.cks{display:flex;flex-wrap:wrap;gap:6px 14px}.cks label{flex-direction:row;align-items:center;font-weight:500}.cks input{width:auto}
+.pv{width:120px;height:150px;border-radius:10px;background:var(--ln) center/cover;display:grid;place-items:center;font-size:3rem}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>لوحة تحكم المتجر</h1>
+<p class="s">عدّل المنتجات والأسعار والصور، ثم اضغط «نشر على GitHub» ليتحدث الموقع.</p>
+
+<details id="cfg"><summary>إعدادات GitHub (مرة واحدة)</summary>
+<div class="g2">
+<label>اسم حسابك<input id="co" placeholder="mohamed"></label>
+<label>اسم المستودع<input id="cr" placeholder="my-store"></label>
+<label>الفرع<input id="cb" value="main"></label>
+<label>التوكن (Token)<input id="ct" type="password" placeholder="github_pat_..."></label>
+<div class="f"><button id="csave">حفظ الإعدادات في هذا المتصفح</button></div>
+</div>
+<p class="s" style="margin-top:10px">أنشئ التوكن من GitHub: Settings ثم Developer settings ثم Personal access tokens ثم Fine-grained. اختر مستودعك فقط، وأعطِ الصلاحية Contents: Read and write.</p>
+</details>
+
+<details id="sd" style="margin-top:10px"><summary>معلومات المتجر (الهاتف والموقع على الخريطة)</summary>
+<div class="g2">
+<label>رقم الهاتف<input id="sp" dir="ltr" placeholder="+212600000000"></label>
+<label>رقم واتساب (بصيغة دولية بدون +)<input id="sw" dir="ltr" placeholder="212600000000"></label>
+<label class="f">العنوان<input id="sa" placeholder="الحي، الشارع، المدينة"></label>
+<label class="f">موقع الخريطة: عنوان أو إحداثيات (مثل 31.6295,-7.9811)<input id="sm" dir="ltr"></label>
+<label class="f">ساعات العمل<input id="sh" value="السبت إلى الخميس · 9:00 – 18:00"></label>
+<div class="f"><button class="p" id="pst">نشر معلومات المتجر</button></div>
+</div></details>
+
+<div class="bar">
+<button class="g" id="add">+ منتج جديد</button>
+<button class="p" id="pub">نشر على GitHub</button>
+<button id="pull">تحميل من GitHub</button>
+<button id="imp">استيراد ملف</button>
+<button id="exp">تنزيل products.json</button>
+<input type="file" id="file" accept=".json" hidden>
+</div>
+<div id="st"></div>
+<div class="t"><table id="tb"></table></div>
+</div>
+
+<dialog id="dlg"><div id="fm"></div></dialog>
+
+<script>
+const $=i=>document.getElementById(i);
+const CATS={tops:"قمصان وتيشيرتات",pants:"بناطيل",outer:"جاكيتات وهوديز",acc:"أحذية وإكسسوارات"};
+const COLORS=["كحلي","أسود","رمادي","بيج","أحمر","أخضر","وردي","أبيض"];
+const BG={"كحلي":"#243a9c","أسود":"#1c1c24","رمادي":"#8a8d9c","بيج":"#d8c7a8","أحمر":"#d9573a","أخضر":"#2e7d62","وردي":"#e8a3b4","أبيض":"#f2f0ea"};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let P=[],ed=null,cfg=JSON.parse(ls.get("cfg")||"{}");
+const msg=(t,bad)=>{$("st").textContent=t;$("st").style.color=bad?"var(--rd)":"inherit"};
+const okImg=i=>i&&(i.startsWith("data:image/")||i.startsWith("images/")||i.startsWith("https://"));
+const thumb=p=>okImg(p.img)?`background-image:url('${esc(p.img)}')`:`background:${esc(p.bg)}`;
+
+function draft(){ls.set("draft",JSON.stringify(P))||msg("تعذّر حفظ المسودة محليًا (الصور كبيرة). انشر قبل الإغلاق.",1);msg("لديك تعديلات غير منشورة. اضغط «نشر على GitHub».")}
+function render(){
+  $("tb").innerHTML="<tr><th></th><th>المنتج</th><th>الفئة</th><th>السعر</th><th>قبل الخصم</th><th></th></tr>"+
+  (P.length?P.map(p=>`<tr><td><div class="th" style="${thumb(p)}">${okImg(p.img)?"":esc(p.e)}</div></td><td>${esc(p.n)}</td><td>${esc(CATS[p.c]||p.c)}</td>
+  <td><input type="number" min="0" value="${+p.p||0}" data-i="${p.id}" data-k="p"></td><td><input type="number" min="0" value="${+p.o||0}" data-i="${p.id}" data-k="o"></td>
+  <td><button data-e="${p.id}">تعديل</button> <button class="d" data-x="${p.id}">حذف</button></td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--mu)">لا توجد منتجات. أضف منتجًا جديدًا أو حمّل من GitHub.</td></tr>`);
+}
+function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82))};im.onerror=no;im.src=URL.createObjectURL(f)})}
+function form(id){
+  const p=id?P.find(x=>x.id===id):{id:Date.now(),n:"",c:"tops",p:0,o:0,r:4.5,e:"👕",bg:"#dadff2",cl:[],sz:["S","M","L","XL"],d:"",img:""};
+  ed=JSON.parse(JSON.stringify(p));
+  $("fm").innerHTML=`<h3 style="margin-top:0">${id?"تعديل منتج":"منتج جديد"}</h3><div class="g2">
+  <label class="f">اسم المنتج<input id="fn" value="${esc(p.n)}"></label>
+  <label>الفئة<select id="fc">${Object.keys(CATS).map(k=>`<option value="${k}"${k===p.c?" selected":""}>${CATS[k]}</option>`).join("")}</select></label>
+  <label>رمز بديل للصورة (إيموجي)<input id="fe" maxlength="4" value="${esc(p.e)}"></label>
+  <label>السعر<input id="fp" type="number" min="0" value="${+p.p||0}"></label>
+  <label>السعر قبل الخصم (0 = بدون)<input id="fo" type="number" min="0" value="${+p.o||0}"></label>
+  <label>التقييم (1 إلى 5)<input id="fr" type="number" min="1" max="5" step="0.1" value="${+p.r||4.5}"></label>
+  <label>لون الخلفية<input id="fb" type="color" value="${esc(p.bg)}"></label>
+  <label class="f">المقاسات (افصل بفاصلة)<input id="fs" value="${esc(p.sz.join(","))}"></label>
+  <div class="f"><b>الألوان المتوفرة</b><div class="cks">${COLORS.map(k=>`<label><input type="checkbox" value="${k}"${p.cl.includes(k)?" checked":""}> ${k}</label>`).join("")}</div></div>
+  <label class="f">الوصف<input id="fd" value="${esc(p.d)}"></label>
+  <div class="f"><b>صورة المنتج</b><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="pv" id="pv" style="${thumb(p)}">${okImg(p.img)?"":esc(p.e)}</div>
+  <div><input type="file" id="fi" accept="image/*"><p class="s" style="margin:6px 0">تُصغَّر الصورة تلقائيًا لتبقى خفيفة.</p><button id="rmi" type="button">إزالة الصورة</button></div></div></div></div>
+  <div class="bar"><button class="p" id="sv">حفظ</button><button id="cl" type="button">إلغاء</button></div>`;
+  $("dlg").showModal();
+}
+async function b64(s){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(new Blob([s]))})}
+const api=(f="products.json")=>`https://api.github.com/repos/${cfg.o}/${cfg.r}/contents/${f}`;
+const hd=()=>({Accept:"application/vnd.github+json",...(cfg.t?{Authorization:"Bearer "+cfg.t}:{})});
+async function publish(){
+  if(!cfg.o||!cfg.r||!cfg.t){$("cfg").open=true;return msg("أدخل إعدادات GitHub والتوكن أولًا.",1)}
+  if(!P.length)return msg("لا توجد منتجات للنشر.",1);
+  msg("جارٍ النشر…");
+  try{
+    const br=cfg.b||"main",g=await fetch(api()+"?ref="+br+"&t="+Date.now(),{headers:hd(),cache:"no-store"});let sha;
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)return msg("تعذّر الاتصال بـ GitHub ("+g.status+"). تحقق من الاسم والتوكن.",1);
+    const r=await fetch(api(),{method:"PUT",headers:hd(),body:JSON.stringify({message:"تحديث المنتجات",content:await b64(JSON.stringify(P,null,1)),branch:br,sha})});
+    if(r.ok){ls.set("draft","");msg("تم النشر ✔. سيظهر التغيير في الموقع خلال دقيقة إلى بضع دقائق.")}
+    else{let m="";try{m=(await r.json()).message}catch(e){}
+      msg("فشل النشر ("+r.status+"): "+m+(r.status===401||r.status===403||r.status===404?" — تحقق من التوكن وصلاحية Contents: Read and write واسم المستودع.":""),1)}
+  }catch(e){msg("تعذّر الاتصال بالإنترنت.",1)}
+}
+async function pull(){
+  if(!cfg.o||!cfg.r){$("cfg").open=true;return msg("أدخل اسم الحساب والمستودع أولًا.",1)}
+  try{const r=await fetch(api()+"?ref="+(cfg.b||"main")+"&t="+Date.now(),{cache:"no-store",headers:{...hd(),Accept:"application/vnd.github.raw+json"}});
+    if(!r.ok)return msg("لم أجد products.json في المستودع ("+r.status+").",1);
+    P=await r.json();ls.set("draft","");render();msg("تم تحميل المنتجات من GitHub.")}catch(e){msg("تعذّر التحميل.",1)}
+}
+
+async function pubStore(){
+  if(!cfg.o||!cfg.r||!cfg.t){$("cfg").open=true;return msg("أدخل إعدادات GitHub والتوكن أولًا.",1)}
+  const s={phone:$("sp").value.trim(),wa:$("sw").value.trim(),addr:$("sa").value.trim(),map:$("sm").value.trim(),hours:$("sh").value.trim()};
+  ls.set("store",JSON.stringify(s));msg("جارٍ نشر معلومات المتجر…");
+  try{const br=cfg.b||"main",u=api("store.json"),g=await fetch(u+"?ref="+br+"&t="+Date.now(),{headers:hd(),cache:"no-store"});let sha;
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)return msg("تعذّر الاتصال بـ GitHub ("+g.status+").",1);
+    const r=await fetch(u,{method:"PUT",headers:hd(),body:JSON.stringify({message:"تحديث معلومات المتجر",content:await b64(JSON.stringify(s,null,1)),branch:br,sha})});
+    if(r.ok)msg("تم نشر معلومات المتجر ✔ وستظهر في الموقع خلال دقائق.");
+    else{let m="";try{m=(await r.json()).message}catch(e){}msg("فشل النشر ("+r.status+"): "+m,1)}
+  }catch(e){msg("تعذّر الاتصال بالإنترنت.",1)}
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.id==="add")form();
+  else if(t.dataset.e)form(+t.dataset.e);
+  else if(t.dataset.x){if(!t.dataset.s){t.dataset.s=1;t.textContent="تأكيد؟";setTimeout(()=>{t.dataset.s="";t.textContent="حذف"},3000)}else{P=P.filter(x=>x.id!==+t.dataset.x);draft();render()}}
+  else if(t.id==="cl")$("dlg").close();
+  else if(t.id==="rmi"){ed.img="";$("pv").style.cssText="";$("pv").textContent=$("fe").value||"👕"}
+  else if(t.id==="sv"){
+    const v=i=>$(i).value,o={id:ed.id,n:v("fn").trim(),c:v("fc"),p:+v("fp")||0,o:+v("fo")||0,r:Math.min(5,+v("fr")||4.5),e:v("fe")||"👕",bg:v("fb"),
+      cl:[...document.querySelectorAll(".cks input:checked")].map(i=>i.value),sz:v("fs").split(",").map(s=>s.trim()).filter(Boolean),d:v("fd"),img:ed.img||""};
+    if(!o.n||!o.p)return alert("اكتب اسم المنتج وسعرًا أكبر من صفر.");
+    if(!o.cl.length)o.cl=["أسود"];if(!o.sz.length)o.sz=["مقاس واحد"];
+    const i=P.findIndex(x=>x.id===o.id);i>-1?P[i]=o:P.push(o);$("dlg").close();draft();render();
+  }
+  else if(t.id==="pub")publish();
+  else if(t.id==="pst")pubStore();
+  else if(t.id==="pull")pull();
+  else if(t.id==="imp")$("file").click();
+  else if(t.id==="exp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(P,null,1)],{type:"application/json"}));a.download="products.json";a.click()}
+  else if(t.id==="csave"){cfg={o:$("co").value.trim(),r:$("cr").value.trim(),b:$("cb").value.trim()||"main",t:$("ct").value.trim()};ls.set("cfg",JSON.stringify(cfg));msg("تم حفظ الإعدادات.")}
+});
+document.addEventListener("change",async e=>{
+  const i=e.target;
+  if(i.dataset.i){const p=P.find(x=>x.id===+i.dataset.i);if(p){p[i.dataset.k]=+i.value||0;draft()}}
+  else if(i.id==="fi"&&i.files[0]){try{ed.img=await shrink(i.files[0]);$("pv").style.cssText=`background-image:url('${ed.img}')`;$("pv").textContent=""}catch(x){alert("تعذّر قراءة الصورة.")}}
+  else if(i.id==="file"&&i.files[0]){try{const a=JSON.parse(await i.files[0].text());if(!Array.isArray(a))throw 0;P=a;draft();render()}catch(x){msg("الملف غير صالح.",1)}}
+});
+$("co").value=cfg.o||"";$("cr").value=cfg.r||"";$("cb").value=cfg.b||"main";$("ct").value=cfg.t||"";
+const sv=JSON.parse(ls.get("store")||"{}");$("sp").value=sv.phone||"";$("sw").value=sv.wa||"";$("sa").value=sv.addr||"";$("sm").value=sv.map||"";if(sv.hours)$("sh").value=sv.hours;
+const d=ls.get("draft");
+if(d){try{P=JSON.parse(d);msg("تم استرجاع مسودة لم تُنشر بعد.")}catch(e){}}
+render();
+if(!P.length){fetch("products.json").then(r=>r.json()).then(a=>{P=a;render()}).catch(()=>{if(cfg.o&&cfg.r)pull()})}
+</script>
+</body>
+</html>
